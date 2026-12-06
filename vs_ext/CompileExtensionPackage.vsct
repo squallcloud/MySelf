@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <Extern href="stdidcmd.h"/>
+  <Extern href="vsshlids.h"/>
+  <Include href="KnownImageIds.vsct"/>
+
+  <Commands package="guidCompileExtensionPackage">
+    <Menus>
+      <!-- Top-level CompileExtension submenu under Tools for housing build/compile features cleanly -->
+      <Menu guid="guidCompileExtensionCmdSet" id="ToolsSubMenu" priority="0x0100" type="Menu">
+        <Parent guid="guidCompileExtensionCmdSet" id="ToolsMenuGroup"/>
+        <Strings>
+          <ButtonText>CompileExtension</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <!-- Build menu group -->
+      <Group guid="guidCompileExtensionCmdSet" id="BuildMenuGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_BUILD"/>
+      </Group>
+
+      <!-- Tools menu anchor group -->
+      <Group guid="guidCompileExtensionCmdSet" id="ToolsMenuGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS"/>
+      </Group>
+
+      <!-- Group inside Tools -> CompileExtension submenu -->
+      <Group guid="guidCompileExtensionCmdSet" id="ToolsSubMenuGroup" priority="0x0100">
+        <Parent guid="guidCompileExtensionCmdSet" id="ToolsSubMenu"/>
+      </Group>
+
+      <!-- Code editor right-click context menu group -->
+      <Group guid="guidCompileExtensionCmdSet" id="CodeWindowContextGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_CODEWIN"/>
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidCompileExtensionCmdSet" id="CompileInlOwnerCommandId" priority="0x0100" type="Button">
+        <Parent guid="guidCompileExtensionCmdSet" id="BuildMenuGroup" />
+        <Icon guid="ImageCatalogGuid" id="BuildSelection" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings>
+          <ButtonText>Compile .inl Owner (.cpp)</ButtonText>
+          <LocCanonicalName>CompileExtension.CompileInlOwner</LocCanonicalName>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <CommandPlacements>
+    <!-- Also expose Compile .inl Owner in Tools -> CompileExtension and Code Editor Context Menu -->
+    <CommandPlacement guid="guidCompileExtensionCmdSet" id="CompileInlOwnerCommandId" priority="0x0100">
+      <Parent guid="guidCompileExtensionCmdSet" id="ToolsSubMenuGroup" />
+    </CommandPlacement>
+    <CommandPlacement guid="guidCompileExtensionCmdSet" id="CompileInlOwnerCommandId" priority="0x0100">
+      <Parent guid="guidCompileExtensionCmdSet" id="CodeWindowContextGroup" />
+    </CommandPlacement>
+  </CommandPlacements>
+
+  <Symbols>
+    <GuidSymbol name="guidCompileExtensionPackage" value="{ebdb6e35-6ec2-46ce-89e4-65a156d197d1}" />
+
+    <GuidSymbol name="guidCompileExtensionCmdSet" value="{bbc05fea-f0a8-4659-a0a0-ae05ea4e5868}">
+      <IDSymbol name="BuildMenuGroup" value="0x1010" />
+      <IDSymbol name="ToolsMenuGroup" value="0x1020" />
+      <IDSymbol name="ToolsSubMenu" value="0x1021" />
+      <IDSymbol name="ToolsSubMenuGroup" value="0x1022" />
+      <IDSymbol name="CodeWindowContextGroup" value="0x1030" />
+
+      <IDSymbol name="CompileInlOwnerCommandId" value="0x0100" />
+    </GuidSymbol>
+  </Symbols>
+
+</CommandTable>

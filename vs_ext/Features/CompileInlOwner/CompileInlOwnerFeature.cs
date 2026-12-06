@@ -1,9 +1,9 @@
 using System.Threading;
 using Microsoft.VisualStudio.Shell;
-using VsExt.Core;
+using CompileExtension.Core;
 using Task = System.Threading.Tasks.Task;
 
-namespace VsExt.Features.CompileInlOwner
+namespace CompileExtension.Features.CompileInlOwner
 {
     /// <summary>
     /// Feature module for finding and compiling .cpp files that include an active .inl file.

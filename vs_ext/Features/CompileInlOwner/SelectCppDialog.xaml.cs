@@ -10,7 +10,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using Microsoft.VisualStudio.PlatformUI;
 
-namespace VsExt.Features.CompileInlOwner
+namespace CompileExtension.Features.CompileInlOwner
 {
     public partial class SelectCppDialog : DialogWindow
     {

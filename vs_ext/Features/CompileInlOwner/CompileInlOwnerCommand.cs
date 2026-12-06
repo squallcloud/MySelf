@@ -7,10 +7,10 @@ using EnvDTE;
 using EnvDTE80;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
-using VsExt.Core;
+using CompileExtension.Core;
 using Task = System.Threading.Tasks.Task;
 
-namespace VsExt.Features.CompileInlOwner
+namespace CompileExtension.Features.CompileInlOwner
 {
     /// <summary>
     /// Handles the command that finds and compiles .cpp file(s) including the active .inl file.
@@ -146,7 +146,7 @@ namespace VsExt.Features.CompileInlOwner
             VsShellUtilities.ShowMessageBox(
                 package,
                 message,
-                "VsExt - Compile .inl Owner",
+                "CompileExtension - Compile .inl Owner",
                 icon,
                 OLEMSGBUTTON.OLEMSGBUTTON_OK,
                 OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);

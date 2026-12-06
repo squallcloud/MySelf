@@ -4,9 +4,9 @@ using System.IO;
 using EnvDTE;
 using EnvDTE80;
 using Microsoft.VisualStudio.Shell;
-using VsExt.Core;
+using CompileExtension.Core;
 
-namespace VsExt.Features.CompileInlOwner
+namespace CompileExtension.Features.CompileInlOwner
 {
     /// <summary>
     /// Collects C++ files from the active Visual Studio solution and compiles selected .cpp files.
@@ -104,20 +104,20 @@ namespace VsExt.Features.CompileInlOwner
                 // Wait for each compile to finish so the Build output pane is not cleared afterward
                 if (TryCompileViaVcProjectEngine(cppPath, waitOnBuild: true))
                 {
-                    logger.LogToBuildPane($"[VsExt] Compiled: {fileName} ({cppPath})");
+                    logger.LogToBuildPane($"[CompileExtension] Compiled: {fileName} ({cppPath})");
                     compiledCount++;
                     continue;
                 }
 
                 if (TryCompileViaBuildCommand(cppPath, originalDocumentPath))
                 {
-                    logger.LogToBuildPane($"[VsExt] Compiled: {fileName} ({cppPath})");
+                    logger.LogToBuildPane($"[CompileExtension] Compiled: {fileName} ({cppPath})");
                     compiledCount++;
                     continue;
                 }
 
                 logger.Log($"Failed to invoke compiler for: {cppPath}");
-                logger.LogToBuildPane($"[VsExt] Failed to compile: {fileName} ({cppPath})");
+                logger.LogToBuildPane($"[CompileExtension] Failed to compile: {fileName} ({cppPath})");
             }
 
             logger.Log($"Compile request finished ({compiledCount}/{cppFilePaths.Count}).");

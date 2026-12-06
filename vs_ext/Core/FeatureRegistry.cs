@@ -4,10 +4,10 @@ using System.Threading;
 using Microsoft.VisualStudio.Shell;
 using Task = System.Threading.Tasks.Task;
 
-namespace VsExt.Core
+namespace CompileExtension.Core
 {
     /// <summary>
-    /// Registers and initializes all feature modules bundled in VsExt.
+    /// Registers and initializes all feature modules bundled in CompileExtension.
     /// </summary>
     internal sealed class FeatureRegistry
     {

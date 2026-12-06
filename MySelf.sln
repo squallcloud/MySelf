@@ -15,7 +15,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoFilteringLib", "AutoFil
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "AutoFiltering", "AutoFiltering", "{DDB4EF12-CC4E-5E88-E6FC-71A802F4DE97}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VsExt", "vs_ext\VsExt.csproj", "{8A881839-50F8-4EBE-B57E-87B587851432}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompileExtension", "vs_ext\CompileExtension.csproj", "{8A881839-50F8-4EBE-B57E-87B587851432}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

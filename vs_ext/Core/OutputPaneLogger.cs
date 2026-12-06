@@ -3,14 +3,14 @@ using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 
-namespace VsExt.Core
+namespace CompileExtension.Core
 {
     /// <summary>
     /// Writes extension diagnostics and status messages to a dedicated Visual Studio Output pane.
     /// </summary>
     internal sealed class OutputPaneLogger
     {
-        private const string PaneTitle = "VsExt";
+        private const string PaneTitle = "CompileExtension";
         private readonly IServiceProvider serviceProvider;
         private IVsOutputWindowPane pane;
         private IVsOutputWindowPane buildPane;

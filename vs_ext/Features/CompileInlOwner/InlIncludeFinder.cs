@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace VsExt.Features.CompileInlOwner
+namespace CompileExtension.Features.CompileInlOwner
 {
     /// <summary>
     /// Represents a source or header file collected from Visual Studio projects or workspace directories.

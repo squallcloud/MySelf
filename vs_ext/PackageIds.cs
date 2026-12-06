@@ -1,9 +1,9 @@
 using System;
 
-namespace VsExt
+namespace CompileExtension
 {
     /// <summary>
-    /// Package, command set, menu, group, and command IDs shared with VsExtPackage.vsct.
+    /// Package, command set, menu, group, and command IDs shared with CompileExtensionPackage.vsct.
     /// </summary>
     internal static class PackageIds
     {

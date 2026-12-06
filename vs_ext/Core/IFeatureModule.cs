@@ -2,10 +2,10 @@ using System.Threading;
 using Microsoft.VisualStudio.Shell;
 using Task = System.Threading.Tasks.Task;
 
-namespace VsExt.Core
+namespace CompileExtension.Core
 {
     /// <summary>
-    /// Contract implemented by each feature bundled in the VsExt extension.
+    /// Contract implemented by each feature bundled in the CompileExtension extension.
     /// </summary>
     internal interface IFeatureModule
     {
