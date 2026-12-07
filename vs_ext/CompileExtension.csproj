@@ -52,10 +52,26 @@
     <Compile Include="Core\IFeatureModule.cs" />
     <Compile Include="Core\FeatureRegistry.cs" />
     <Compile Include="Core\OutputPaneLogger.cs" />
+    <Compile Include="Core\Pipeline\PipelineOutcome.cs" />
+    <Compile Include="Core\Pipeline\IPipelineStep.cs" />
+    <Compile Include="Core\Pipeline\PipelineRunner.cs" />
     <Compile Include="Features\CompileInlOwner\CompileInlOwnerFeature.cs" />
     <Compile Include="Features\CompileInlOwner\CompileInlOwnerCommand.cs" />
+    <Compile Include="Features\CompileInlOwner\CompileInlOwnerContext.cs" />
     <Compile Include="Features\CompileInlOwner\InlIncludeFinder.cs" />
-    <Compile Include="Features\CompileInlOwner\CppCompilerService.cs" />
+    <Compile Include="Features\CompileInlOwner\Analysis\SourceFileEntry.cs" />
+    <Compile Include="Features\CompileInlOwner\Analysis\IncludeParser.cs" />
+    <Compile Include="Features\CompileInlOwner\Analysis\IncludeGraph.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\DteProjectHelper.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\ResolveTargetInlStep.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\CollectIncludePathsStep.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\EnumerateSourceFilesStep.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\ExtractIncludesStep.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\BuildIncludeGraphStep.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\FindOwnerCandidatesStep.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\SelectTargetCppsStep.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\SaveModifiedDocumentsStep.cs" />
+    <Compile Include="Features\CompileInlOwner\Steps\CompileCppsStep.cs" />
     <Compile Include="Features\CompileInlOwner\SelectCppDialog.xaml.cs">
       <DependentUpon>SelectCppDialog.xaml</DependentUpon>
     </Compile>
