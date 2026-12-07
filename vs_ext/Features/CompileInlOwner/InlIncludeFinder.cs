@@ -87,8 +87,32 @@ namespace CompileExtension.Features.CompileInlOwner
         };
 
         private static readonly Regex IncludeRegex = new Regex(
-            @"^\s*#\s*include\s*[""<]([^"">]+)["">]",
-            RegexOptions.Multiline | RegexOptions.Compiled);
+            @"^\s*#\s*include\s*(?:""([^""]+)""|<([^>]+)>)",
+            RegexOptions.Compiled);
+
+        private static readonly Regex IfZeroRegex = new Regex(
+            @"^\s*#\s*if\s+(?:0|\(\s*0\s*\))\s*$",
+            RegexOptions.Compiled);
+
+        private static readonly Regex IfStartRegex = new Regex(
+            @"^\s*#\s*(?:if|ifdef|ifndef)\b",
+            RegexOptions.Compiled);
+
+        private static readonly Regex ElifRegex = new Regex(
+            @"^\s*#\s*elif\b(.*)$",
+            RegexOptions.Compiled);
+
+        private static readonly Regex ElseRegex = new Regex(
+            @"^\s*#\s*else\b",
+            RegexOptions.Compiled);
+
+        private static readonly Regex EndifRegex = new Regex(
+            @"^\s*#\s*endif\b",
+            RegexOptions.Compiled);
+
+        private static readonly Regex ZeroConditionRegex = new Regex(
+            @"^\s*(?:0|\(\s*0\s*\))\s*$",
+            RegexOptions.Compiled);
 
         public static bool IsInlFile(string filePath)
         {
@@ -256,7 +280,8 @@ namespace CompileExtension.Features.CompileInlOwner
         }
 
         /// <summary>
-        /// Extracts #include paths from C/C++ source text while ignoring commented-out directives.
+        /// Extracts #include paths from C/C++ source text while ignoring commented-out directives
+        /// and #if 0 ... #endif disabled blocks.
         /// </summary>
         public static IReadOnlyList<string> ExtractIncludes(string sourceText)
         {
@@ -265,20 +290,68 @@ namespace CompileExtension.Features.CompileInlOwner
                 return Array.Empty<string>();
             }
 
-            var stripped = StripComments(sourceText);
-            var matches = IncludeRegex.Matches(stripped);
-            if (matches.Count == 0)
-            {
-                return Array.Empty<string>();
-            }
+            var results = new List<string>();
+            var inBlockComment = false;
+            var disabledDepth = 0;
 
-            var results = new List<string>(matches.Count);
-            foreach (Match match in matches)
+            using (var reader = new StringReader(sourceText))
             {
-                var path = match.Groups[1].Value.Trim();
-                if (!string.IsNullOrEmpty(path))
+                string rawLine;
+                while ((rawLine = reader.ReadLine()) != null)
                 {
-                    results.Add(path);
+                    if (disabledDepth > 0)
+                    {
+                        // Inside #if 0 block: ignore content (including malformed quotes/comments)
+                        // and only track nested preprocessor conditionals.
+                        var directiveLine = StripSingleLineCommentOnly(rawLine);
+                        if (IfStartRegex.IsMatch(directiveLine))
+                        {
+                            disabledDepth++;
+                        }
+                        else if (EndifRegex.IsMatch(directiveLine))
+                        {
+                            disabledDepth--;
+                        }
+                        else if (disabledDepth == 1)
+                        {
+                            if (ElseRegex.IsMatch(directiveLine))
+                            {
+                                disabledDepth = 0;
+                            }
+                            else
+                            {
+                                var elifMatch = ElifRegex.Match(directiveLine);
+                                if (elifMatch.Success && !ZeroConditionRegex.IsMatch(elifMatch.Groups[1].Value))
+                                {
+                                    disabledDepth = 0;
+                                }
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    var line = StripCommentsFromLine(rawLine, ref inBlockComment);
+                    if (string.IsNullOrWhiteSpace(line))
+                    {
+                        continue;
+                    }
+
+                    if (IfZeroRegex.IsMatch(line))
+                    {
+                        disabledDepth = 1;
+                        continue;
+                    }
+
+                    var match = IncludeRegex.Match(line);
+                    if (match.Success)
+                    {
+                        var path = (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value).Trim();
+                        if (!string.IsNullOrEmpty(path))
+                        {
+                            results.Add(path);
+                        }
+                    }
                 }
             }
 
@@ -347,8 +420,17 @@ namespace CompileExtension.Features.CompileInlOwner
                 return string.Empty;
             }
 
-            var normalized = directive.Trim().Replace('/', Path.DirectorySeparatorChar);
-            while (normalized.StartsWith("." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            var sep = Path.DirectorySeparatorChar;
+            var normalized = directive.Trim().Replace('/', sep);
+
+            // Collapse consecutive separators (e.g., "dir//file.inl" -> "dir\file.inl")
+            var doubleSep = new string(sep, 2);
+            while (normalized.IndexOf(doubleSep, StringComparison.Ordinal) >= 0)
+            {
+                normalized = normalized.Replace(doubleSep, sep.ToString());
+            }
+
+            while (normalized.StartsWith("." + sep, StringComparison.Ordinal))
             {
                 normalized = normalized.Substring(2);
             }
@@ -388,54 +470,128 @@ namespace CompileExtension.Features.CompileInlOwner
         }
 
         /// <summary>
-        /// Strips C/C++ line comments (//) and block comments (/* ... */) while preserving newlines.
+        /// Strips // and /* ... */ comments from a single line while preserving string literals
+        /// and #include &lt;...&gt; paths (so consecutive slashes like "a//b.inl" are not treated as comments).
+        /// Quote/angle states never leak across lines.
         /// </summary>
-        private static string StripComments(string text)
+        private static string StripCommentsFromLine(string line, ref bool inBlockComment)
         {
-            var sb = new StringBuilder(text.Length);
-            var inLineComment = false;
-            var inBlockComment = false;
+            var sb = new StringBuilder(line.Length);
+            var inDoubleQuote = false;
+            var inAngleInclude = false;
 
-            for (var i = 0; i < text.Length; i++)
+            for (var i = 0; i < line.Length; i++)
             {
-                var c = text[i];
-                var next = i + 1 < text.Length ? text[i + 1] : '\0';
-
-                if (inLineComment)
-                {
-                    if (c == '\r' || c == '\n')
-                    {
-                        inLineComment = false;
-                        sb.Append(c);
-                    }
-                    continue;
-                }
+                var c = line[i];
+                var next = i + 1 < line.Length ? line[i + 1] : '\0';
 
                 if (inBlockComment)
                 {
                     if (c == '*' && next == '/')
                     {
                         inBlockComment = false;
+                        sb.Append(' ');
                         i++;
                     }
-                    else if (c == '\r' || c == '\n')
+                    continue;
+                }
+
+                if (inDoubleQuote)
+                {
+                    sb.Append(c);
+                    if (c == '\\' && i + 1 < line.Length)
                     {
-                        sb.Append(c);
+                        sb.Append(next);
+                        i++;
+                    }
+                    else if (c == '"')
+                    {
+                        inDoubleQuote = false;
+                    }
+                    continue;
+                }
+
+                if (inAngleInclude)
+                {
+                    sb.Append(c);
+                    if (c == '>')
+                    {
+                        inAngleInclude = false;
                     }
                     continue;
                 }
 
                 if (c == '/' && next == '/')
                 {
-                    inLineComment = true;
-                    i++;
-                    continue;
+                    break;
                 }
 
                 if (c == '/' && next == '*')
                 {
                     inBlockComment = true;
                     i++;
+                    continue;
+                }
+
+                if (c == '"')
+                {
+                    inDoubleQuote = true;
+                    sb.Append(c);
+                    continue;
+                }
+
+                if (c == '<' && IsIncludeDirectivePrefix(sb))
+                {
+                    inAngleInclude = true;
+                    sb.Append(c);
+                    continue;
+                }
+
+                sb.Append(c);
+            }
+
+            return sb.ToString();
+        }
+
+        private static bool IsIncludeDirectivePrefix(StringBuilder prefix)
+        {
+            var text = prefix.ToString().Trim();
+            if (!text.StartsWith("#", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            var rest = text.Substring(1).TrimStart();
+            return string.Equals(rest, "include", StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Strips trailing // or single-line /* ... */ comments from a preprocessor directive line
+        /// without altering multi-line block comment state.
+        /// </summary>
+        private static string StripSingleLineCommentOnly(string line)
+        {
+            var sb = new StringBuilder(line.Length);
+            for (var i = 0; i < line.Length; i++)
+            {
+                var c = line[i];
+                var next = i + 1 < line.Length ? line[i + 1] : '\0';
+
+                if (c == '/' && next == '/')
+                {
+                    break;
+                }
+
+                if (c == '/' && next == '*')
+                {
+                    var end = line.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                    if (end < 0)
+                    {
+                        break;
+                    }
+
+                    sb.Append(' ');
+                    i = end + 1;
                     continue;
                 }
 
